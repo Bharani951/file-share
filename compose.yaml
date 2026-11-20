@@ -1,0 +1,35 @@
+services:
+  mongo:
+    image: mongo:8.2
+    container_name: fileshare-mongo
+    ports:
+      - "127.0.0.1:27017:27017"      # Compass on your laptop can still connect
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: fileshare-backend
+    profiles: ["full"]               # only starts with --profile full (run.ps1 does this)
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SPRING_MONGODB_URI: mongodb://mongo:27017/fileshare   # "mongo" = the service above
+      APP_FRONTENDORIGIN: http://localhost:3000
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8080   # baked into the JavaScript at build time
+    container_name: fileshare-frontend
+    profiles: ["full"]
+    ports:
+      - "127.0.0.1:3000:80"          # laptop port 3000 → nginx's port 80 in the container
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
