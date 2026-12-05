@@ -1,0 +1,18 @@
+{
+  "bundler": "vite",
+  "projectName": "frontend",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "npm",
+  "includeExamples": false,
+  "tailwind": false,
+  "projectPreset": "blank",
+  "routerOnly": true,
+  "addOnOptions": {},
+  "git": false,
+  "install": true,
+  "intent": false,
+  "version": 1,
+  "framework": "react",
+  "chosenAddOns": []
+}

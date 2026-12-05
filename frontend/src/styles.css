@@ -1,0 +1,1133 @@
+/* =========================================================================
+   File Share — design system (matches the "Foundations" board on the canvas)
+   1. Fonts       2. Tokens (light + dark)   3. Base
+   4. Layout      5. Header + footer         6. Buttons
+   7. Upload card 8. Choice group            9. The label card
+   10. Recent uploads table                  11. Download page
+   12. Messages + states                     13. Reduced motion
+   ========================================================================= */
+
+/* 1. Fonts ----------------------------------------------------------------
+   Installed with npm, bundled with the app: no request to Google Fonts. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/* 2. Tokens --------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --bg: #eef0f3;          /* page */
+  --surface: #ffffff;     /* panels, cards */
+  --surface-2: #f6f7f9;   /* drop zone, table head */
+  --ink: #11161d;         /* text, primary button, label rules */
+  --ink-2: #4f5a69;       /* secondary text */
+  --line: #d6dbe2;        /* borders */
+  --line-2: #e3e7ec;      /* table row lines */
+  --track: #e1e5eb;       /* empty part of a meter */
+  --dash: #aeb7c4;        /* dashed borders, empty slots */
+  --label: #ff6a2b;       /* the label band + meters. Fill only: text on it is --ink */
+  --label-soft: #ffe3d6;  /* delete-code box, live file chips */
+  --label-tint: #fff5f0;  /* highlighted table row */
+  --gone: #dde2e8;        /* band of an expired label */
+  --ok: #1e7a4d;
+  --ok-bg: #e3f3ea;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --muted-bg: #e9ecf0;
+  --focus: #2f5bea;
+  --on-ink: #ffffff;      /* text on --ink buttons */
+
+  --font: 'Inter Variable', system-ui, sans-serif;
+  --display: 'Space Grotesk Variable', 'Inter Variable', sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 18px;
+
+  --shadow: 0 1px 0 rgb(17 22 29 / 0.04), 0 10px 28px -14px rgb(17 22 29 / 0.22);
+  --shadow-label: 0 16px 36px -20px rgb(17 22 29 / 0.4);
+
+  --page: 1180px;
+  --gutter: clamp(16px, 4vw, 40px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0f1318;
+    --surface: #171c23;
+    --surface-2: #1d232b;
+    --ink: #e8ebef;
+    --ink-2: #9aa4b2;
+    --line: #2a313b;
+    --line-2: #232a33;
+    --track: #2a313b;
+    --dash: #4a5361;
+    --label-soft: #3a2318;
+    --label-tint: #241a15;
+    --gone: #2a313b;
+    --ok: #5cc08d;
+    --ok-bg: #16301f;
+    --danger: #f0857a;
+    --danger-bg: #3a1d1b;
+    --muted-bg: #232a33;
+    --focus: #8aa6ff;
+    --on-ink: #0f1318;
+    --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 30px -14px rgb(0 0 0 / 0.6);
+    --shadow-label: 0 16px 36px -20px rgb(0 0 0 / 0.7);
+  }
+}
+
+/* 3. Base ----------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-ligatures: none;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 4. Layout --------------------------------------------------------------- */
+.shell {
+  width: min(var(--page), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.page {
+  padding-block: clamp(28px, 5vw, 56px) 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+.page-narrow {
+  width: min(760px, 100% - 2 * var(--gutter));
+  gap: 20px;
+}
+
+.hero {
+  display: grid;
+  gap: 12px;
+  max-width: 680px;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 2.4vw + 22px, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.hero p {
+  font-size: 18px;
+  color: var(--ink-2);
+  max-width: 600px;
+}
+
+/* 5. Header + footer ------------------------------------------------------ */
+.site-header {
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header .shell {
+  min-height: 64px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-2);
+}
+
+.status.ok::before {
+  background: var(--ok);
+}
+
+.status.down {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: currentColor;
+}
+
+.status.down::before {
+  background: var(--danger);
+}
+
+.site-footer {
+  padding-bottom: 40px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* 6. Buttons -------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 20px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background-color 120ms, transform 80ms, opacity 120ms;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 85%, var(--bg));
+}
+
+.btn:not(.btn-primary):hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn-small {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+.btn-block {
+  width: 100%;
+  min-height: 56px;
+  font-size: 17px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+.btn-ghost {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn-link {
+  min-height: 44px;
+  padding: 0 12px;
+  margin-left: -12px;
+  font-size: 15px;
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.icon-btn.danger:hover:not(:disabled) {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Copy button: a "Copied" bubble floats above; the button never changes. */
+.copy-wrap {
+  position: relative;
+  display: inline-grid;
+}
+
+.copy-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 5px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--on-ink);
+  background: var(--ink);
+  border-radius: 6px;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.9;
+  transition: opacity 150ms, scale 150ms;
+}
+
+.copy-tip[data-show='true'] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* 7. Upload card ---------------------------------------------------------- */
+.upload-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+}
+
+.upload-main {
+  flex: 999 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.upload-options {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 14px 12px 12px 8px;
+}
+
+.upload-options[data-disabled='true'] {
+  opacity: 0.5;
+}
+
+.upload-submit {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.dropzone {
+  flex: 1;
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 32px 20px;
+  text-align: center;
+  background: var(--surface-2);
+  border: 2px dashed var(--dash);
+  border-radius: 12px;
+  transition: border-color 120ms, background-color 120ms;
+}
+
+.dropzone[data-dragging='true'] {
+  border-color: var(--ink);
+  background: var(--label-tint);
+}
+
+.dropzone[data-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.dropzone-title {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.dropzone-icon {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.file-panel {
+  flex: 1;
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding: 28px 24px;
+  background: var(--surface-2);
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.file-row-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 60px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--label-soft);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm);
+}
+
+.file-tile.large {
+  width: 64px;
+  height: 76px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.meter {
+  height: 12px;
+  background: var(--track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.meter.thin {
+  height: 10px;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--label);
+  border-radius: 999px;
+  transition: width 200ms linear;
+}
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+/* 8. Choice group (radio buttons that look like a segmented control) ------ */
+.choice {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.choice legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.choice-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 10px;
+}
+
+.choice-option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+  border: 1.5px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+/* The real radio input is invisible but still focusable and clickable. */
+.choice-option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice-option:has(input:checked) {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--ink);
+  box-shadow: 0 1px 2px rgb(17 22 29 / 0.14);
+}
+
+.choice-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.choice-option:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+/* 9. The label card (the one bold thing) ---------------------------------- */
+.label-card {
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-label);
+  animation: label-in 380ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.label-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 12px 24px;
+  font-weight: 700;
+  color: #11161d; /* always dark: the band stays orange in dark mode too */
+  background: var(--label);
+  border-bottom: 2px solid var(--ink);
+}
+
+.label-band.gone {
+  color: var(--ink);
+  background: var(--gone);
+}
+
+.label-band .tag {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.label-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.label-section {
+  flex: 999 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+}
+
+.share-link {
+  font-family: var(--mono);
+  font-size: clamp(19px, 1.2vw + 12px, 26px);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.share-link .base {
+  color: var(--ink-2);
+}
+
+.share-link .code {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.facts {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 10px;
+  padding: 24px;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.fact-value {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.fact-note {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.delete-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 18px 24px;
+  background: var(--label-soft);
+  border-top: 2px solid var(--ink);
+}
+
+.delete-code-text {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.delete-code-value {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 8px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-sm);
+}
+
+.after-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+}
+
+/* 10. Recent uploads table ------------------------------------------------ */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-head h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.table-wrap {
+  position: relative; /* keeps the hidden "Actions" label inside the scroll area */
+  overflow-x: auto;
+}
+
+.uploads {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.uploads th {
+  padding: 10px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.uploads td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line-2);
+  vertical-align: middle;
+}
+
+.uploads tr:last-child td {
+  border-bottom: 0;
+}
+
+.uploads th:first-child,
+.uploads td:first-child {
+  padding-left: 20px;
+}
+
+.uploads .col-size {
+  text-align: right;
+}
+
+.uploads td.col-size {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.uploads .col-timeLeft {
+  font-family: var(--mono);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.uploads .col-downloads {
+  white-space: nowrap;
+}
+
+.uploads .col-actions {
+  width: 1%;
+  padding-block: 6px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.uploads tr[data-fresh='true'] {
+  background: var(--label-tint);
+}
+
+.file-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.file-cell-name {
+  max-width: 300px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-cell-code {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 28px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  background: var(--label-soft);
+}
+
+.chip.gone {
+  background: var(--bg);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+
+.badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge.expired {
+  color: var(--ink-2);
+  background: var(--muted-bg);
+}
+
+.badge.deleted {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.sort:hover,
+th[aria-sort] .sort {
+  color: var(--ink);
+}
+
+/* 11. Download page ------------------------------------------------------- */
+.file-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px;
+}
+
+.file-head h1 {
+  font-size: clamp(24px, 1.5vw + 16px, 32px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* Two meters with a 2px ink line between them, side by side or stacked:
+   the gap shows the dark background through. */
+.meters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: var(--ink);
+  border-top: 2px solid var(--ink);
+}
+
+.meter-cell {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 24px;
+  background: var(--surface);
+}
+
+.big-number {
+  font-family: var(--mono);
+  font-size: clamp(34px, 2vw + 24px, 44px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.big-number small {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.slot {
+  height: 10px;
+  border-radius: 3px;
+  border: 1.5px solid var(--dash);
+}
+
+.slot.left {
+  background: var(--label);
+  border-color: var(--ink);
+}
+
+.download-action {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  border-top: 2px solid var(--ink);
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.end-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(28px, 4vw, 44px) 24px;
+}
+
+.end-card h1 {
+  font-size: clamp(28px, 2vw + 18px, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.end-card p {
+  font-size: 17px;
+  color: var(--ink-2);
+  max-width: 560px;
+}
+
+.not-found {
+  background: var(--surface);
+  border: 2px dashed var(--dash);
+  border-radius: var(--r-lg);
+}
+
+.round-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  background: var(--bg);
+  border-radius: 50%;
+}
+
+.stamp {
+  display: inline-block;
+  padding: 4px 14px;
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--danger);
+  border: 3px solid var(--danger);
+  border-radius: var(--r-sm);
+  transform: rotate(-6deg);
+}
+
+/* 12. Messages + states --------------------------------------------------- */
+.alert {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  background: var(--danger-bg);
+  border-radius: 10px;
+}
+
+.alert-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--danger);
+}
+
+.alert-title {
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.alert-body {
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.empty {
+  display: grid;
+  gap: 4px;
+  margin: 20px;
+  padding: 24px 20px;
+  border: 1px dashed var(--dash);
+  border-radius: 10px;
+}
+
+.empty p:first-child {
+  font-weight: 600;
+}
+
+.empty p + p {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.skeleton {
+  height: 220px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(90deg, var(--surface-2), var(--line), var(--surface-2));
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* 13. Reduced motion ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
